@@ -1,0 +1,258 @@
+/* Building notes and dispatch reference */
+#places {
+  margin: 25px 0 45px;
+}
+.places {
+  display: flex;
+  gap: clamp(26px, 4vw, 62px);
+  border-bottom: 1px solid var(--line);
+}
+.places button {
+  height: 64px;
+  padding: 0 4px 0 0;
+  gap: 11px;
+  color: var(--muted);
+  position: relative;
+  font-weight: 580;
+  font-size: 15px;
+}
+.places button:hover {
+  background: none;
+  color: #0a192c;
+}
+.places button[aria-pressed='true'] {
+  color: #102031;
+  font-weight: 690;
+}
+.places button[aria-pressed='true']:after {
+  content: '';
+  height: 3px;
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  background: var(--ink);
+}
+.block-icon {
+  width: 44px;
+  height: 44px;
+}
+.insights {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 7%;
+  align-items: center;
+  padding: 30px 0;
+  border-bottom: 1px solid var(--line);
+}
+.insights h2 {
+  margin-bottom: 8px;
+  font-size: 25px;
+}
+.insights p {
+  font-size: 15px;
+  color: #36485b;
+}
+.insights aside {
+  padding-left: 32px;
+  border-left: 1px solid var(--line);
+}
+.insights aside strong {
+  display: block;
+  font-weight: 680;
+  letter-spacing: -0.055em;
+  font-size: 40px;
+  margin-bottom: 6px;
+  line-height: 1;
+}
+.insights button,
+.page-title a {
+  padding: 0;
+  font-weight: 620;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.insights button {
+  margin-top: 12px;
+  height: auto;
+  min-height: 26px;
+  text-align: left;
+}
+.insights button:hover,
+.page-title a:hover,
+.field a:hover,
+.refs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+.refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 10px;
+}
+.refs a,
+.field a {
+  font-size: 12px;
+  font-weight: 510;
+  color: #425d77;
+}
+.models {
+  font-size: 27px;
+}
+#algorithms .page-title {
+  margin-bottom: 8px;
+}
+.library {
+  margin-top: 22px;
+  border-top: 2px solid var(--ink);
+}
+.library article {
+  display: grid;
+  grid-template-columns: 1fr 1.65fr 1.55fr 104px;
+  gap: 3%;
+  padding: 25px 0;
+  border-bottom: 1px solid var(--line);
+}
+.method {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-content: start;
+  gap: 6px 12px;
+}
+.method small {
+  grid-column: 2;
+  color: var(--muted);
+  font-size: 12px;
+}
+.method-icon {
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 28px;
+  height: 28px;
+  fill: none;
+}
+.method h3 {
+  margin-top: 3px;
+}
+#menu button span {
+  flex: 1;
+  text-align: left;
+}
+.field strong {
+  font-size: 14px;
+  font-weight: 650;
+}
+.field p {
+  margin: 4px 0 7px;
+}
+.trade {
+  margin-top: 8px;
+}
+.assign {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.assign button {
+  border: 1px solid var(--line);
+  font-size: 13px;
+  min-height: 34px;
+  white-space: nowrap;
+}
+.assign button.assigned {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.assign svg.lucide {
+  width: 15px;
+}
+@media (max-width: 960px) {
+  .library article {
+    grid-template-columns: 1fr 1fr 104px;
+    row-gap: 12px;
+  }
+  .method {
+    grid-column: 1/-1;
+    display: flex;
+    align-items: center;
+  }
+  .method h3 {
+    margin: 0;
+  }
+  .insights {
+    gap: 5%;
+  }
+  .places {
+    gap: 24px;
+  }
+}
+@media (max-width: 699px) {
+  #places {
+    margin: 14px 0 26px;
+  }
+  .places {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    gap: 0;
+  }
+  .places button {
+    height: 70px;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .block-icon {
+    width: 34px;
+    height: 34px;
+  }
+  .insights {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 18px 0;
+  }
+  .insights aside {
+    padding: 0;
+    border: 0;
+  }
+  .insights aside strong {
+    font-size: 30px;
+  }
+  .insights h2,
+  .models {
+    font-size: 22px;
+  }
+  .insights p {
+    font-size: 14px;
+  }
+  .insights button,
+  .page-title a {
+    font-size: 13px;
+  }
+  .library article {
+    grid-template-columns: 1fr;
+    padding: 20px 0;
+  }
+  .assign {
+    flex-direction: row;
+  }
+  .assign button {
+    flex: 1;
+  }
+  .method {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 3px 10px;
+  }
+  .method-icon {
+    grid-row: 1/3;
+  }
+  .field p {
+    margin: 3px 0;
+  }
+}
