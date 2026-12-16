@@ -1,27 +1,151 @@
-# PengLift
+<div align="center">
 
-PengLift runs nine elevator dispatch models against the same passenger arrivals. The simulator is a client-side TypeScript app with a Three.js voxel scene and a software rendering fallback.
+<img src="docs/images/logo-card.svg" alt="PengLift" width="320">
 
-## Run locally
+**Nine elevator dispatch algorithms, two voxel towers side by side, the same passengers in both. See which one moves a
+building fastest.**
 
-Use Node.js 24 or newer. Run `npm ci` and `npm run dev`. For an offline copy, run `npm run build` and open `dist/PengLift.html` directly in a browser. The build also creates a standard Vite site in `dist`.
+<sub><b>Built with</b></sub><br>
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Three.js](https://img.shields.io/badge/Three.js-000000?logo=threedotjs&logoColor=white)](https://threejs.org)
+[![Vite](https://img.shields.io/badge/Vite-646cff?logo=vite&logoColor=white)](https://vite.dev)
+[![Lucide](https://img.shields.io/badge/Lucide-f56565?logo=lucide&logoColor=white)](https://lucide.dev)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-f38020?logo=cloudflareworkers&logoColor=white)](https://workers.cloudflare.com)
+[![Node test runner](https://img.shields.io/badge/node:test-5fa04e?logo=nodedotjs&logoColor=white)](https://nodejs.org/api/test.html)
+[![Playwright](https://img.shields.io/badge/Playwright-2ead33?logo=playwright&logoColor=white)](https://playwright.dev)
 
-Run `npm test` to check the simulation. After building, run `npm run test:ui` with Chrome installed to test both desktop and mobile layouts.
+</div>
 
-## Explore the simulation
+**Live:** [lift.pengopal.com](https://lift.pengopal.com)
 
-- **Simulator** shows two strategies at a time. Drag to rotate. While zoomed in, drag vertically to pan between floors. The initial view starts 90 simulated seconds into the run. Restart to see the same run from the beginning.
-- **Compare** shows six metrics. Move the pointer across the line chart to inspect historical samples for both towers. The rankings always show the current values for all nine strategies.
-- **Algorithms** explains each model and its tradeoffs. The building tabs cover apartments, hotels, offices and malls, with source links and suggested pairings. Assigning either tower keeps the clock and traffic history intact.
+![Nearest Car and Destination Dispatch running side by side on the same mixed traffic](docs/images/simulator.png)
 
-Click any floor number or select **Call elevator** to choose a start and destination. The latest manual rider wears yellow. Each tower reports the assigned car, waiting time and ride time independently. Sending a new call changes which rider is highlighted and keeps earlier trips in the queue. A call resumes paused playback. For a quiet run, select **Manual calls** in the traffic menu first.
+[Compare](docs/images/compare.png) · [Algorithms](docs/images/algorithms.png) · [Phone layout](docs/images/mobile.png)
 
-The traffic preset and settings apply to all nine models. Changing either starts a new run. The simulation advances in 100 ms steps. The clock speed controls how many steps run per second. The default configuration has eight floors, three cars, eight passengers per car and a mean arrival rate of 24 passengers per minute.
+## The problem
 
-## Interpreting results
+When you press the call button, a dispatcher decides which car comes for you. That choice decides how long everyone
+waits, how full the cars run and how far they travel. Buildings use very different rules, and you can't see them, so
+it's hard to tell which ones work.
 
-A seeded generator produces a common stream of requests. Cars finish a committed leg before choosing their next stop. The travel model uses a trapezoidal velocity profile. The nominal three-second stop extends until riders have stepped out and the boarding group has entered. Crowded queues show their front positions and the latest manual rider. Totals include everyone. Office occupants and pedestrians on the crosswalk are scenery.
+PengLift runs two dispatch algorithms on the same seeded stream of passengers. Each controls its own voxel tower, so
+the only thing that differs is the algorithm. Watch the queues build, then compare waits, ride times and travel for all
+nine.
 
-Wait uses boarded riders. Ride time uses completed trips. A long queue can make averages look favorable because people still waiting are excluded. Check the waiting and served totals alongside the averages. Travel is measured in floors and does not estimate electricity consumption. Charts retain the latest 120 five-second samples, with cumulative averages since the start.
+It is version 2 of a 2022 Carleton University project (SYSC 3303, Real-Time Concurrent Systems): a multithreaded Java
+elevator system that talked over UDP and sent every call to the nearest car. That scheduler is one of the nine here, so
+you can see where it does well and where its queues pile up.
 
-The dispatch rules are educational approximations with illustrative weights. They are unsuitable for predicting the performance of a specific commercial installation. For background on group scheduling and sectoring, see [Decision-Theoretic Group Elevator Scheduling](https://cdn.aaai.org/ICAPS/2003/ICAPS03-014.pdf) and [Analysis and comparison of the two sectoring approaches in elevator traffic systems](https://journals.sagepub.com/doi/10.1177/0143624419826869).
+## Features
+
+### Two towers, one stream of passengers
+
+- A seeded generator gives both towers the same riders at the same moments, so differences come from dispatch alone.
+- Riders walk in, queue at the landing, board through sliding doors, ride and step off at their floor.
+- Each tower shows its average wait, how many are waiting and how many have been served.
+- Drag to orbit both buildings. Zoom in and drag vertically to pan between floors.
+
+### Nine dispatch algorithms
+
+| Algorithm                | Family       | How it picks a car                                                                       |
+| ------------------------ | ------------ | ---------------------------------------------------------------------------------------- |
+| Nearest Car              | Basic        | The car closest to the pickup floor; ties go to the lighter queue                        |
+| Round Robin              | Basic        | The next car in rotation                                                                 |
+| First Come, First Served | Basic        | The next free car takes the oldest call and finishes that trip first                     |
+| Collective Control       | Directional  | Cars already heading toward the pickup in the right direction, sweeping before reversing |
+| Estimated Arrival        | Predictive   | The quickest projected pickup, counting motion, planned stops and door time              |
+| Static Zoning            | Sectoring    | Fixed floor bands, one car per band                                                      |
+| Destination Dispatch     | Destination  | Riders choose a destination first; riders sharing a pickup or destination are grouped   |
+| Dynamic Zoning           | Sectoring    | Preferred bands, but a neighbour is sent when it would be much faster                    |
+| Energy Aware             | Optimization | Weighs the wait against extra travel and rewards sharing a planned stop                  |
+
+The **Algorithms** page explains each one, its trade-off and the buildings it suits (apartments, hotels, offices and
+malls), with sources and suggested pairs to compare.
+
+### Compare the results
+
+- Six metrics, including average wait, ride time and floors travelled, charted over time for both towers. Hover to
+  read any sample.
+- A live ranking of all nine algorithms, not just the two on screen.
+- Swapping an algorithm keeps the clock and the traffic history, so the comparison stays fair.
+
+### Traffic you control
+
+- Five traffic patterns: mixed, morning rush, evening rush, interfloor and manual calls only.
+- Settings for floors, cars, riders per car and arrivals per minute. Speeds of 1×, 2×, 5× and 10×.
+- Select **Call elevator**, or click a floor number, to send your own rider. The latest one wears yellow, and each tower
+  reports the car it assigned, the wait and the ride time.
+
+### Runs anywhere
+
+Everything runs in the browser, with no server and no account. If WebGL isn't available, a software renderer takes
+over. The build also makes `PengLift.html`, a single file that works offline when opened straight from disk.
+
+## How the simulation works
+
+- The engine steps in 100 ms of simulated time. The speed setting only changes how many steps run per second.
+- Cars follow a trapezoidal speed profile and finish their current leg before choosing the next stop.
+- A stop lasts three seconds, or longer while riders are still getting off and on.
+- **Wait** counts riders who have boarded; **ride time** counts finished trips. People still waiting aren't in the
+  averages, so a long queue can flatter an average: check the waiting and served totals too.
+- Travel is counted in floors. It is a rough proxy for energy, not an estimate of electricity use.
+- Charts keep the latest 120 five-second samples, with averages since the start.
+
+The dispatch rules are teaching approximations with illustrative weights. They don't predict how a real installation
+performs. For background, see
+[Decision-Theoretic Group Elevator Scheduling](https://cdn.aaai.org/ICAPS/2003/ICAPS03-014.pdf) and
+[Analysis and comparison of the two sectoring approaches in elevator traffic systems](https://journals.sagepub.com/doi/10.1177/0143624419826869).
+
+## Architecture
+
+```
+src/simulation.ts   Engine: seeded arrivals, the nine dispatchers, car motion and metrics (no DOM)
+src/model.ts        Voxel geometry for the towers, cars, people and street
+src/view.ts         Three.js scene, camera and orbit controls
+src/software.ts     Canvas fallback when WebGL is unavailable
+src/main.ts         Pages, controls, charts and rankings
+src/guide.ts        The Algorithms page and in-app guide
+scripts/            Builds the single-file offline copy
+tests/              Engine tests (node:test) and browser tests (Playwright)
+```
+
+The engine has no rendering code, so the tests drive it directly. The site is plain static files, served by
+Cloudflare Workers.
+
+## Try it in five minutes
+
+You need Node.js 24 or newer.
+
+```bash
+git clone https://github.com/Pengopal/peng-lift.git
+cd peng-lift
+npm ci
+npm run dev
+```
+
+| Command           | What it does                                                         |
+| ----------------- | -------------------------------------------------------------------- |
+| `npm run dev`     | Starts the dev server                                                |
+| `npm test`        | Runs the engine tests                                                |
+| `npm run build`   | Builds the site in `dist/`, plus `dist/PengLift.html` for offline use |
+| `npm run test:ui` | Tests the built app at desktop and phone widths (needs Chrome)       |
+| `npm run deploy`  | Builds and deploys to Cloudflare (needs `wrangler login`)            |
+
+## Deployment
+
+[`wrangler.jsonc`](wrangler.jsonc) serves `dist/` as static assets on Cloudflare Workers at `lift.pengopal.com`;
+Cloudflare creates the DNS record and certificate. Cloudflare Workers Builds deploys every push to `main`.
+
+## Credits
+
+The original SYSC 3303 elevator control system (Winter 2022) was built by Group L1G1 at Carleton University: Muhammad
+Furqan, Keith Lam and Ishanov Sahni.
+
+## Contributing
+
+- **Bugs and ideas:** open an issue with steps to reproduce, or the problem you want solved.
+- **Pull requests:** run `npm test` and `npm run test:ui` first.
+
+## Licence
+
+[MIT](LICENSE) © 2026 Pengopal Technologies.
