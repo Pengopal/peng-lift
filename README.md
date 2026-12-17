@@ -32,10 +32,6 @@ PengLift runs two dispatch algorithms on the same seeded stream of passengers. E
 the only thing that differs is the algorithm. Watch the queues build, then compare waits, ride times and travel for all
 nine.
 
-It is version 2 of a 2022 Carleton University project (SYSC 3303, Real-Time Concurrent Systems): a multithreaded Java
-elevator system that talked over UDP and sent every call to the nearest car. That scheduler is one of the nine here, so
-you can see where it does well and where its queues pile up.
-
 ## Features
 
 ### Two towers, one stream of passengers
@@ -136,15 +132,12 @@ npm run dev
 [`wrangler.jsonc`](wrangler.jsonc) serves `dist/` as static assets on Cloudflare Workers at `lift.pengopal.com`;
 Cloudflare creates the DNS record and certificate. Cloudflare Workers Builds deploys every push to `main`.
 
-## Credits
-
-The original SYSC 3303 elevator control system (Winter 2022) was built by Group L1G1 at Carleton University: Muhammad
-Furqan, Keith Lam and Ishanov Sahni.
-
 ## Contributing
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
 - **Bugs and ideas:** open an issue with steps to reproduce, or the problem you want solved.
-- **Pull requests:** run `npm test` and `npm run test:ui` first.
+- **Security problems:** do not open a public issue; see [SECURITY.md](SECURITY.md).
 
 ## Licence
 
