@@ -72,6 +72,21 @@ test('Back returns to the same place, and old links still work', async ({ page }
   await expect(page).toHaveURL('/compare')
   await expect(page.locator('#ranking .row')).toHaveCount(9)
 })
+test('search engines get a sitemap of every page, and each page names its own address', async ({
+  request,
+}) => {
+  const site = 'https://lift.pengopal.com'
+  expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${site}/sitemap.xml`)
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  const pages = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+  expect(pages).toHaveLength(12)
+  for (const page of pages) {
+    const response = await request.get(page.replace(site, ''), { maxRedirects: 0 })
+    expect(response.status(), page).toBe(200)
+    expect(await response.text()).toContain(`<link rel="canonical" href="${page}" />`)
+  }
+  expect((await request.get('/PengLift')).headers()['x-robots-tag']).toBe('noindex')
+})
 test('unknown addresses are a real 404 with a way home', async ({ page, request }) => {
   for (const path of [
     '/nope',
