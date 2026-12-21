@@ -4,9 +4,10 @@
   "description": "A voxel elevator simulator: dispatch algorithms side by side under heavy traffic, with live waiting times and statistics. Runs entirely in the browser.",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:ui": "playwright test tests/app.spec.mjs",
+    "benchmark": "node scripts/benchmark.mjs",
+    "test:ui": "playwright test",
     "dev": "vite",
-    "build": "tsc && vite build && node scripts/standalone.mjs",
+    "build": "tsc && vite build && node scripts/standalone.mjs && node scripts/pages.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler deploy"
   },

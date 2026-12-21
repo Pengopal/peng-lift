@@ -55,8 +55,15 @@ nine.
 | Dynamic Zoning           | Sectoring    | Preferred bands, but a neighbour is sent when it would be much faster                    |
 | Energy Aware             | Optimization | Weighs the wait against extra travel and rewards sharing a planned stop                  |
 
-The **Algorithms** page explains each one, its trade-off and the buildings it suits (apartments, hotels, offices and
-malls), with sources and suggested pairs to compare.
+Every algorithm has its own page, such as
+[/algorithms/nearest-car](https://lift.pengopal.com/algorithms/nearest-car), with:
+
+- a small animated building you can play, pause and step through, showing each car's score and why the winner won
+- the exact rule, a worked example, and its advantages, disadvantages and constraints
+- the same calls under similar algorithms, and measured waits in four traffic patterns
+
+The animations and numbers come from the simulator's own engine. The **Algorithms** page also covers what apartments,
+hotels, offices and malls use, with sources.
 
 ### Compare the results
 
@@ -100,8 +107,14 @@ src/model.ts        Voxel geometry for the towers, cars, people and street
 src/view.ts         Three.js scene, camera and orbit controls
 src/software.ts     Canvas fallback when WebGL is unavailable
 src/main.ts         Pages, controls, charts and rankings
-src/guide.ts        The Algorithms page and in-app guide
-scripts/            Builds the single-file offline copy
+src/routes.ts       Every address the site has
+src/guide.ts        The Algorithms overview and the page for each algorithm
+src/lessons.ts      What each algorithm page says, and the calls its animation shows
+src/film.ts         Records a lesson's calls through the engine
+src/stage.ts        Draws one moment of a recording as SVG
+src/player.ts       Play, pause and step controls
+src/benchmark.json  Measured results, written by `npm run benchmark`
+scripts/            Builds one HTML file per page, the offline copy and the benchmark
 tests/              Engine tests (node:test) and browser tests (Playwright)
 ```
 
@@ -125,12 +138,18 @@ npm run dev
 | `npm test`        | Runs the engine tests                                                |
 | `npm run build`   | Builds the site in `dist/`, plus `dist/PengLift.html` for offline use |
 | `npm run test:ui` | Tests the built app at desktop and phone widths (needs Chrome)       |
+| `npm run benchmark` | Measures all nine algorithms again after a change to the engine    |
 | `npm run deploy`  | Builds and deploys to Cloudflare (needs `wrangler login`)            |
 
 ## Deployment
 
 [`wrangler.jsonc`](wrangler.jsonc) serves `dist/` as static assets on Cloudflare Workers at `lift.pengopal.com`;
 Cloudflare creates the DNS record and certificate. Cloudflare Workers Builds deploys every push to `main`.
+
+- Each page is its own HTML file. Any other address gets `404.html` with a real 404 status.
+- [`public/_headers`](public/_headers) sets the security headers. The content security policy allows only the site's own
+  files, with no inline scripts or styles, so use classes or SVG attributes instead of `style="…"`.
+- Redirecting HTTP to HTTPS is a Cloudflare zone setting: **SSL/TLS → Edge Certificates → Always Use HTTPS**.
 
 ## Contributing
 

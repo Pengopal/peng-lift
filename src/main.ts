@@ -17,11 +17,24 @@ import {
   Check,
   X,
   ArrowRight,
+  ArrowLeft,
   Building2,
+  StepBack,
+  StepForward,
 } from 'lucide'
 import { Experiment, strategies, traffic, type Sample, type Config } from './simulation'
 import { View } from './view'
-import { algorithmGlyph, buildingGuide, buildingPair, fieldNote } from './guide'
+import {
+  algorithmGlyph,
+  assignButtons,
+  buildingGuide,
+  buildingPair,
+  lessonPage,
+  meter,
+  overview,
+} from './guide'
+import { startPlayer, startPreviews } from './player'
+import { offline, resolve, type Route } from './routes'
 let place = 0
 
 const icons = {
@@ -39,7 +52,10 @@ const icons = {
   Check,
   X,
   ArrowRight,
+  ArrowLeft,
   Building2,
+  StepBack,
+  StepForward,
 }
 const icon = (name: string) => `<i data-lucide="${name}"></i>`
 const refreshIcons = () => createIcons({ icons })
@@ -87,7 +103,7 @@ function rankings(samples: Sample[]) {
   el('#ranking').innerHTML = order
     .map((i) => {
       const v = samples[i][metric]
-      return `<div class="row side${chosen.indexOf(i)}"><span>${strategies[i].name}</span><div><div style="width:${(v / max) * 100}%"></div></div><strong>${formatMetric(samples[i])}</strong></div>`
+      return `<div class="row side${chosen.indexOf(i)}"><span>${strategies[i].name}</span>${meter(v / max)}<strong>${formatMetric(samples[i])}</strong></div>`
     })
     .join('')
   el('#definition').textContent = metricInfo[metric][2]
@@ -160,10 +176,32 @@ function chart() {
   inspect()
   rankings(experiment.banks.map((b) => b.sample(experiment.time)))
 }
+const address = () => (offline ? location.hash.slice(1) || '/' : location.pathname)
+let route: Route = resolve(address())
+let stopPlayer = () => {}
+// Where the reader was on each page, so Back returns to the same place.
+const places = new Map<string, number>()
+function navigate(path: string) {
+  places.set(route.path, el('main:not([hidden])').scrollTop)
+  if (offline) location.hash = path
+  else {
+    history.pushState(null, '', path)
+    arrive(0)
+  }
+}
+function arrive(scroll: number) {
+  route = resolve(address())
+  pages()
+  const main = el('main:not([hidden])')
+  main.scrollTop = scroll
+  main.focus({ preventScroll: true })
+}
 function pages() {
   menu.hidden = true
-  page = location.hash.slice(1)
-  if (!['compare', 'algorithms'].includes(page)) page = 'simulator'
+  stopPlayer()
+  stopPlayer = () => {}
+  page = route.page
+  document.title = route.title
   all('main').forEach((m) => (m.hidden = m.id !== page))
   document.body.dataset.page = page
   all('nav a').forEach((a) => {
@@ -219,22 +257,12 @@ function pages() {
       metric = (e.target as HTMLSelectElement).value as Metric
       chart()
     }
-  } else {
-    el('#algorithms').innerHTML = `<div class="wrap"><h1>Elevator scheduling</h1>
-      <section id="places">${buildingGuide(place)}</section>
-      <div class="page-title"><h2 class="models">Dispatch methods</h2><a href="#simulator">View simulation ${icon('arrow-right')}</a></div>
-      <p>Real controllers often combine several methods. Assign one to each tower to test them separately.</p>
-      <div class="library">${strategies
-        .map(
-          (
-            s,
-            i,
-          ) => `<article><div class="method">${algorithmGlyph(s.id)}<h3>${s.name}</h3><small>${s.family}</small></div>
-        <div><p>${s.description}</p><p class="trade">${s.trade}</p></div>
-        ${fieldNote(s.id)}
-        <div class="assign">${chosen.map((v, j) => `<button class="side${j} ${v === i ? 'assigned' : ''}" data-action="assign" data-side="${j}" data-value="${i}">${v === i ? icon('check') + 'Using' : 'Set as'} ${j ? 'B' : 'A'}</button>`).join('')}</div></article>`,
-        )
-        .join('')}</div></div>`
+  } else if (route.id) {
+    el('#algorithms').innerHTML = lessonPage(route.id, chosen)
+    stopPlayer = startPlayer(el('.player'), route.id)
+  } else if (page === 'algorithms') {
+    el('#algorithms').innerHTML = overview(place)
+    stopPlayer = startPreviews(el('.library'))
   }
   refreshIcons()
   update()
@@ -372,9 +400,13 @@ document.addEventListener('click', (e) => {
       el('#places').innerHTML = buildingGuide(place)
       el('[data-action=place][aria-pressed=true]').focus({ preventScroll: true })
       break
+    case 'try':
+      if (!chosen.includes(Number(value))) chosen[0] = Number(value)
+      navigate('/')
+      break
     case 'pair':
       chosen.splice(0, 2, ...buildingPair(Number(value)))
-      location.hash = 'compare'
+      navigate('/compare')
       break
     case 'call':
       fromFloor = Number(value ?? 0)
@@ -458,7 +490,12 @@ document.addEventListener('click', (e) => {
     case 'assign': {
       if (chosen[1 - i] === Number(value)) chosen[1 - i] = chosen[i]
       chosen[i] = Number(value)
-      pages()
+      if (route.id) {
+        // Keep the lesson playing.
+        el('.assign').outerHTML = assignButtons(route.id, chosen)
+        refreshIcons()
+        el(`.assign [data-side="${i}"]`).focus()
+      } else pages()
       break
     }
     case 'traffic':
@@ -481,12 +518,34 @@ document.addEventListener('click', (e) => {
       break
   }
 })
-window.onhashchange = pages
+document.addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href]')
+  if (offline || !a || a.target || a.origin !== location.origin) return
+  // Leave new tabs and windows to the browser.
+  if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+  e.preventDefault()
+  if (a.pathname !== location.pathname) navigate(a.pathname)
+})
+if (offline) window.onhashchange = () => arrive(0)
+else {
+  history.scrollRestoration = 'manual'
+  window.onpopstate = () => {
+    places.set(route.path, el('main:not([hidden])').scrollTop)
+    arrive(places.get(resolve(address()).path) ?? 0)
+  }
+  // Links shared before pages had their own addresses.
+  const old = /^#(simulator|compare|algorithms)$/.exec(location.hash)
+  if (old && location.pathname === '/') {
+    history.replaceState(null, '', old[1] === 'simulator' ? '/' : '/' + old[1])
+    route = resolve(address())
+  }
+}
 window.onresize = () => {
   menu.hidden = true
 }
 window.onkeydown = (e) => {
   if (e.key === 'Escape') menu.hidden = true
+  if (!['simulator', 'compare'].includes(page)) return
   if (e.code === 'Space' && !dialog.open && !/INPUT|SELECT|BUTTON/.test((e.target as HTMLElement).tagName)) {
     e.preventDefault()
     if (!e.repeat) toggle()

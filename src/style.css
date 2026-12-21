@@ -139,11 +139,11 @@ header {
     color: transparent;
   }
 }
-nav {
+header nav {
   gap: clamp(20px, 2.4vw, 44px);
   height: 100%;
 }
-nav a {
+header nav a {
   display: grid;
   place-items: center;
   height: 100%;
@@ -152,11 +152,11 @@ nav a {
   font-size: 14px;
   color: #bfcad4;
 }
-nav a:hover,
-nav a[aria-current] {
+header nav a:hover,
+header nav a[aria-current] {
   color: white;
 }
-nav a[aria-current]::after {
+header nav a[aria-current]::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -441,7 +441,7 @@ time {
 body:not([data-page='simulator']) :is(.camera, [data-action='call']) {
   display: none;
 }
-body[data-page='algorithms'] footer {
+body:is([data-page='algorithms'], [data-page='missing']) footer {
   display: none;
 }
 
@@ -675,13 +675,12 @@ select {
   font-size: 14px;
   min-height: 20px;
 }
-.row > div {
+.meter {
+  display: block;
+  width: 100%;
   height: 12px;
   background: #e8ebea;
-}
-.row > div div {
-  height: 100%;
-  background: var(--accent, #9cabb3);
+  fill: var(--accent, #9cabb3);
 }
 .row:is(.side0, .side1) span {
   font-weight: 670;
@@ -847,7 +846,7 @@ select {
   .tools button {
     padding: 0 8px;
   }
-  nav {
+  header nav {
     position: absolute;
     bottom: 0;
     left: 0;
@@ -855,10 +854,10 @@ select {
     height: 36px;
     justify-content: space-evenly;
   }
-  nav a {
+  header nav a {
     font-size: 13px;
   }
-  nav a[aria-current]:after {
+  header nav a[aria-current]:after {
     height: 2px;
   }
   .panel {

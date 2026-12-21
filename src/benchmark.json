@@ -1,0 +1,204 @@
+{
+  "setup": {
+    "floors": 8,
+    "cars": 3,
+    "capacity": 8,
+    "rate": 24,
+    "minutes": 20,
+    "seeds": [
+      2026,
+      7,
+      91
+    ]
+  },
+  "results": {
+    "mixed": {
+      "nearest": {
+        "wait": 40.7,
+        "ride": 21,
+        "distance": 1.4
+      },
+      "round": {
+        "wait": 39.7,
+        "ride": 18.8,
+        "distance": 1.5
+      },
+      "fcfs": {
+        "wait": 931.2,
+        "ride": 9.3,
+        "distance": 6.4
+      },
+      "collective": {
+        "wait": 33,
+        "ride": 21.2,
+        "distance": 1.4
+      },
+      "eta": {
+        "wait": 29.5,
+        "ride": 20.8,
+        "distance": 1.4
+      },
+      "zone": {
+        "wait": 35.9,
+        "ride": 18.6,
+        "distance": 1.6
+      },
+      "destination": {
+        "wait": 27.6,
+        "ride": 20.7,
+        "distance": 1.4
+      },
+      "adaptive": {
+        "wait": 30.4,
+        "ride": 20.4,
+        "distance": 1.5
+      },
+      "eco": {
+        "wait": 29.5,
+        "ride": 21.4,
+        "distance": 1.3
+      }
+    },
+    "up": {
+      "nearest": {
+        "wait": 95,
+        "ride": 26,
+        "distance": 1.6
+      },
+      "round": {
+        "wait": 66.5,
+        "ride": 25.5,
+        "distance": 1.7
+      },
+      "fcfs": {
+        "wait": 1085,
+        "ride": 10,
+        "distance": 7.6
+      },
+      "collective": {
+        "wait": 58.1,
+        "ride": 26,
+        "distance": 1.6
+      },
+      "eta": {
+        "wait": 59.1,
+        "ride": 26.3,
+        "distance": 1.5
+      },
+      "zone": {
+        "wait": 38.2,
+        "ride": 20,
+        "distance": 1.8
+      },
+      "destination": {
+        "wait": 52.2,
+        "ride": 25.7,
+        "distance": 1.6
+      },
+      "adaptive": {
+        "wait": 53.3,
+        "ride": 24.5,
+        "distance": 1.6
+      },
+      "eco": {
+        "wait": 98.4,
+        "ride": 26,
+        "distance": 1.6
+      }
+    },
+    "down": {
+      "nearest": {
+        "wait": 48.9,
+        "ride": 21.9,
+        "distance": 1.6
+      },
+      "round": {
+        "wait": 40.5,
+        "ride": 21.5,
+        "distance": 1.8
+      },
+      "fcfs": {
+        "wait": 1084.6,
+        "ride": 10,
+        "distance": 7.6
+      },
+      "collective": {
+        "wait": 36.3,
+        "ride": 21.8,
+        "distance": 1.7
+      },
+      "eta": {
+        "wait": 32.2,
+        "ride": 21.4,
+        "distance": 1.7
+      },
+      "zone": {
+        "wait": 42.6,
+        "ride": 20,
+        "distance": 1.8
+      },
+      "destination": {
+        "wait": 28.9,
+        "ride": 21.5,
+        "distance": 1.7
+      },
+      "adaptive": {
+        "wait": 47.8,
+        "ride": 21,
+        "distance": 1.7
+      },
+      "eco": {
+        "wait": 42.2,
+        "ride": 20.5,
+        "distance": 1.7
+      }
+    },
+    "inter": {
+      "nearest": {
+        "wait": 36.5,
+        "ride": 17.7,
+        "distance": 1.2
+      },
+      "round": {
+        "wait": 35.3,
+        "ride": 15.1,
+        "distance": 1.4
+      },
+      "fcfs": {
+        "wait": 761.8,
+        "ride": 8.1,
+        "distance": 4.9
+      },
+      "collective": {
+        "wait": 28.4,
+        "ride": 17.6,
+        "distance": 1.3
+      },
+      "eta": {
+        "wait": 27.1,
+        "ride": 17.3,
+        "distance": 1.2
+      },
+      "zone": {
+        "wait": 57.3,
+        "ride": 19.7,
+        "distance": 1.4
+      },
+      "destination": {
+        "wait": 26.3,
+        "ride": 17.3,
+        "distance": 1.3
+      },
+      "adaptive": {
+        "wait": 30.9,
+        "ride": 18.4,
+        "distance": 1.3
+      },
+      "eco": {
+        "wait": 28.2,
+        "ride": 17.7,
+        "distance": 1.2
+      }
+    }
+  }
+}

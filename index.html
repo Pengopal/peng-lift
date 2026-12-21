@@ -4,18 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>PengLift · Elevator Simulator</title>
+    <meta
+      name="description"
+      content="Watch two elevator dispatch algorithms carry the same passengers side by side, and see which one keeps people waiting less."
+    />
     <link rel="icon" href="/lift.svg" />
   </head>
   <body>
     <header>
-      <a href="#simulator" class="brand">
+      <a href="/" class="brand">
         <img src="/lift.svg" alt="" width="33" height="33" />
         <span>Peng<span class="opal">Lift</span></span>
       </a>
       <nav aria-label="Main">
-        <a href="#simulator" data-page="simulator">Simulator</a>
-        <a href="#compare" data-page="compare">Compare</a>
-        <a href="#algorithms" data-page="algorithms">Algorithms</a>
+        <a href="/" data-page="simulator">Simulator</a>
+        <a href="/compare" data-page="compare">Compare</a>
+        <a href="/algorithms" data-page="algorithms">Algorithms</a>
       </nav>
       <div class="tools">
         <button data-action="settings" title="Simulation settings">
@@ -26,7 +30,7 @@
         </button>
       </div>
     </header>
-    <main id="simulator">
+    <main id="simulator" tabindex="-1">
       <canvas id="sky"></canvas
       ><canvas
         id="city"
@@ -36,8 +40,27 @@
       <section class="panel" id="b"></section>
       <div id="landings"></div>
     </main>
-    <main id="compare" hidden></main>
-    <main id="algorithms" hidden></main>
+    <main id="compare" tabindex="-1" hidden></main>
+    <main id="algorithms" tabindex="-1" hidden></main>
+    <main id="missing" tabindex="-1" hidden>
+      <svg viewBox="0 0 160 190" width="160" height="190" aria-hidden="true">
+        <path fill="#24394f" d="M0 0h160v190H0Z" />
+        <path fill="#15222e" d="M48 12h64v26H48Z" />
+        <text x="80" y="31" text-anchor="middle" fill="#ffd443" class="indicator">404</text>
+        <path fill="#5cbcf5" d="M22 50h116v140H22Z" />
+        <path fill="#1965f5" d="M28 56h51v134H28Zm53 0h51v134H81Z" />
+        <path fill="#a9d5f5" d="M40 72h27v44H40Zm53 0h27v44H93Z" />
+        <path fill="#f6fbff" d="M0 186h160v4H0Z" />
+      </svg>
+      <h1>This page does not exist</h1>
+      <p>
+        The address may be mistyped, or the page may have moved. Every page that does exist is one stop away.
+      </p>
+      <div>
+        <a class="primary" href="/">Back to home</a>
+        <a href="/algorithms">Browse the algorithms</a>
+      </div>
+    </main>
     <footer>
       <div class="controls">
         <button data-action="play" title="Pause simulation"><i data-lucide="pause"></i></button>
