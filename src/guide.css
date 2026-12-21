@@ -64,8 +64,7 @@
   margin-bottom: 6px;
   line-height: 1;
 }
-.insights button,
-.page-title a {
+.insights button {
   padding: 0;
   font-weight: 620;
   font-size: 14px;
@@ -80,7 +79,6 @@
   text-align: left;
 }
 .insights button:hover,
-.page-title a:hover,
 .field a:hover,
 .refs a:hover {
   text-decoration: underline;
@@ -101,31 +99,24 @@
 }
 .models {
   font-size: 27px;
+  margin: 58px 0 6px;
 }
-#algorithms .page-title {
-  margin-bottom: 8px;
-}
-.library {
-  margin-top: 22px;
-  border-top: 2px solid var(--ink);
-}
-.library article {
-  display: grid;
-  grid-template-columns: 1fr 1.65fr 1.55fr 104px;
-  gap: 3%;
-  padding: 25px 0;
-  border-bottom: 1px solid var(--line);
+.lead {
+  font-size: 17px;
+  max-width: 66ch;
+  margin-top: 12px;
+  color: #36485b;
+  text-wrap: pretty;
 }
 .method {
   display: grid;
   grid-template-columns: 28px 1fr;
-  align-content: start;
-  gap: 6px 12px;
+  gap: 2px 12px;
 }
 .method small {
   grid-column: 2;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .method-icon {
   stroke: currentColor;
@@ -136,29 +127,120 @@
   height: 28px;
   fill: none;
 }
-.method h3 {
-  margin-top: 3px;
-}
 #menu button span {
   flex: 1;
   text-align: left;
 }
-.field strong {
-  font-size: 14px;
-  font-weight: 650;
+
+/* The nine methods */
+.library {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 44px 34px;
+  margin-top: 32px;
 }
-.field p {
-  margin: 4px 0 7px;
+.library .stage {
+  margin-bottom: 16px;
 }
-.trade {
+.library p {
   margin-top: 8px;
 }
-.assign {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+.library a:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
 }
-.assign button {
+.library a:focus-visible {
+  outline-offset: 8px;
+}
+
+/* Animated building */
+.stage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.stage text {
+  text-anchor: middle;
+  fill: var(--ink);
+}
+.stage .stage-floor {
+  font-size: 17px;
+  font-weight: 700;
+  fill: white;
+}
+.stage .stage-to {
+  font-size: 14px;
+  font-weight: 750;
+}
+.stage .stage-car {
+  font-size: 13px;
+  font-weight: 600;
+}
+.stage .stage-score {
+  font: 700 18px var(--mono);
+}
+.stage .stage-pick {
+  font-size: 13px;
+  font-weight: 700;
+}
+.stage .stage-hint {
+  font-size: 13px;
+  text-anchor: end;
+  fill: var(--muted);
+}
+
+/* One method in detail */
+.back,
+.pager a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.back {
+  margin-bottom: 18px;
+}
+.lesson a:not(.primary):hover,
+.glance a:hover,
+.lesson :is(th, dt) a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lesson :is(th, dt) a:not(:hover) {
+  text-decoration-color: #9cabb3;
+}
+.split h2 {
+  margin-bottom: 8px;
+}
+.lesson-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 40px;
+}
+.lesson-head > div:first-child {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 14px;
+}
+.lesson-head .method-icon {
+  width: 38px;
+  height: 38px;
+}
+.lesson-head .lead {
+  grid-column: 1/-1;
+}
+.assign {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  flex: 0 0 236px;
+}
+.assign button:not(.primary) {
   border: 1px solid var(--line);
   font-size: 13px;
   min-height: 34px;
@@ -171,23 +253,342 @@
 .assign svg.lucide {
   width: 15px;
 }
+.assign .primary {
+  grid-column: 1/-1;
+  margin: 0;
+}
+.lesson section {
+  padding: 40px 0;
+  border-bottom: 1px solid var(--line);
+}
+.lesson section > h2 {
+  margin-bottom: 14px;
+}
+.lesson h2 {
+  font-size: 23px;
+}
+.lesson h3 {
+  font-size: 15px;
+  letter-spacing: -0.015em;
+  margin-bottom: 8px;
+}
+.lesson p,
+.lesson li,
+.lesson dd {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #36485b;
+  text-wrap: pretty;
+}
+.lesson .lead {
+  font-size: 18px;
+}
+.split,
+.player {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+}
+.split > *,
+.player > * {
+  min-width: 0;
+}
+.split p + p {
+  margin-top: 12px;
+}
+.lesson section.player {
+  margin-top: 30px;
+  padding: 0 0 44px;
+  align-items: start;
+}
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--console);
+  color: white;
+  padding: 7px 8px;
+}
+.transport button {
+  color: white;
+  padding: 0 10px;
+}
+.transport button:hover:not(:disabled) {
+  background: #ffffff1c;
+}
+.transport :focus-visible {
+  outline-color: var(--yellow);
+}
+.transport [data-player='play'] {
+  width: 98px;
+  justify-content: start;
+}
+.transport [data-player='play'] svg {
+  width: 18px;
+  height: 18px;
+  fill: var(--yellow);
+}
+.transport path {
+  display: none;
+}
+.transport .lucide path,
+[data-state='play'] .when-play,
+[data-state='pause'] .when-pause,
+[data-state='replay'] .when-replay {
+  display: inline;
+}
+.step-count {
+  margin-right: auto;
+  font-size: 14px;
+  color: #bfcad4;
+}
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  counter-reset: step;
+}
+.steps li {
+  counter-increment: step;
+  border-bottom: 1px solid var(--line);
+}
+.steps button {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+  gap: 8px;
+  padding: 13px 10px;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 430;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.steps button:before {
+  content: counter(step);
+  font: 600 15px var(--mono);
+  text-align: center;
+}
+.steps button[aria-current] {
+  color: var(--ink);
+  background: #eceff0;
+}
+.steps button[aria-current]:before {
+  background: var(--yellow);
+}
+.lesson .legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.key {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--ink);
+}
+.key:not(:first-child) {
+  margin-left: 10px;
+}
+.key.rider {
+  background: var(--yellow);
+}
+.key.other {
+  background: #7f96ad;
+}
+.key.stop {
+  background: white;
+  border-radius: 50%;
+}
+.lesson .rule {
+  font: 600 16px/1.5 var(--mono);
+  color: var(--ink);
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 2px solid var(--ink);
+}
+dl {
+  margin: 0;
+}
+dt {
+  font-weight: 650;
+  font-size: 15px;
+}
+dd {
+  margin: 2px 0 14px;
+}
+.lesson section > h3 {
+  margin-top: 28px;
+}
+.triple {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5%;
+}
+.triple ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+.triple li {
+  margin-bottom: 9px;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+th,
+td {
+  text-align: right;
+  padding: 10px 0 10px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+th:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+thead th {
+  font-weight: 560;
+  color: var(--muted);
+  white-space: normal;
+  vertical-align: bottom;
+}
+tbody th {
+  font-weight: 570;
+}
+td {
+  font: 500 15px var(--mono);
+}
+.won :is(th, td) {
+  font-weight: 700;
+}
+.worked .won :is(th, td) {
+  background: #fff1bd;
+}
+.worked :is(th, td):first-child {
+  padding-left: 10px;
+}
+.worked :is(th, td):last-child {
+  padding-right: 10px;
+}
+.won small {
+  font-weight: 560;
+  margin-left: 6px;
+}
+.glance {
+  margin-top: 18px;
+}
+.glance :is(th, td):last-child {
+  padding-right: 8px;
+}
+.glance mark {
+  background: var(--yellow);
+  color: inherit;
+  font-weight: 700;
+  padding: 3px 6px;
+  margin-right: -6px;
+}
+.lesson .finding {
+  font-size: 17px;
+  color: var(--ink);
+  font-weight: 560;
+}
+.lesson .row {
+  grid-template-columns: 112px 1fr 66px 52px;
+  margin-top: 14px;
+}
+.lesson .row small {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+}
+.lesson .meter {
+  --accent: #115fdd;
+}
+.field p {
+  max-width: 68ch;
+  margin-bottom: 8px;
+}
+.pager {
+  height: auto;
+  display: flex;
+  justify-content: space-between;
+  padding-top: 24px;
+}
+.pager a {
+  height: auto;
+  color: inherit;
+  font-size: 15px;
+}
+.pager a:hover {
+  color: inherit;
+}
+.after {
+  margin-left: auto;
+}
+
+/* Not found */
+#missing {
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  padding: 32px 6%;
+}
+#missing h1 {
+  margin-top: 28px;
+}
+#missing p {
+  font-size: 16px;
+  max-width: 46ch;
+  margin: 12px 0 22px;
+}
+#missing div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  font-size: 15px;
+  font-weight: 620;
+}
+#missing .primary {
+  width: auto;
+  margin: 0;
+  padding: 0 20px;
+  line-height: 44px;
+  border-radius: 3px;
+}
+#missing a:not(.primary):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.indicator {
+  font: 700 17px var(--mono);
+}
 @media (max-width: 960px) {
-  .library article {
-    grid-template-columns: 1fr 1fr 104px;
-    row-gap: 12px;
-  }
-  .method {
-    grid-column: 1/-1;
-    display: flex;
-    align-items: center;
-  }
-  .method h3 {
-    margin: 0;
+  .library {
+    grid-template-columns: 1fr 1fr;
   }
   .insights {
     gap: 5%;
   }
   .places {
+    gap: 24px;
+  }
+  .triple {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .lesson-head {
     gap: 24px;
   }
 }
@@ -230,29 +631,71 @@
   .insights p {
     font-size: 14px;
   }
-  .insights button,
-  .page-title a {
+  .insights button {
     font-size: 13px;
   }
-  .library article {
+  .library {
     grid-template-columns: 1fr;
-    padding: 20px 0;
+    gap: 36px;
+  }
+  .models {
+    margin-top: 44px;
+  }
+  .glance {
+    font-size: 13px;
+  }
+  .glance :is(th, td) {
+    padding-left: 8px;
+  }
+  .glance :is(th, td):first-child {
+    padding-left: 0;
+    white-space: normal;
+  }
+  .glance td {
+    font-size: 13px;
+  }
+  .glance mark {
+    padding-inline: 3px;
+    margin-right: -3px;
+  }
+  .lesson-head {
+    flex-direction: column;
+    align-items: stretch;
   }
   .assign {
-    flex-direction: row;
+    flex: none;
   }
-  .assign button {
-    flex: 1;
+  .lead,
+  .lesson .lead {
+    font-size: 16px;
   }
-  .method {
-    display: grid;
-    grid-template-columns: 28px 1fr;
-    gap: 3px 10px;
+  .split,
+  .player {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
-  .method-icon {
-    grid-row: 1/3;
+  .lesson section.player {
+    gap: 0;
   }
-  .field p {
-    margin: 3px 0;
+  .lesson section {
+    padding: 30px 0;
+  }
+  /* One caption at a time keeps the words next to the picture. */
+  .steps li:not(:has([aria-current])) {
+    display: none;
+  }
+  .steps li {
+    border: 0;
+  }
+  .steps button {
+    min-height: 138px;
+    align-content: start;
+    grid-template-columns: 1fr;
+  }
+  .steps button:before {
+    display: none;
+  }
+  .lesson .row {
+    grid-template-columns: 96px 1fr 56px 48px;
   }
 }

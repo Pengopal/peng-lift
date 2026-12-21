@@ -134,8 +134,9 @@ export function carPosition(c: Car, offset = 0) {
   const s = t < a ? (t * t) / (2 * a) : t > 1 - a ? 1 - a - (1 - t) ** 2 / (2 * a) : t - a / 2
   return c.start + ((c.target - c.start) * s) / (1 - a)
 }
-const floorBand = (r: Rider, cfg: Config) =>
-  Math.floor((((r.from || r.to) - 1) * cfg.cars) / (cfg.floors - 1))
+// Which zone a floor above the lobby belongs to.
+export const zoneOf = (floor: number, cfg: Config) => Math.floor(((floor - 1) * cfg.cars) / (cfg.floors - 1))
+const floorBand = (r: Rider, cfg: Config) => zoneOf(r.from || r.to, cfg)
 
 // LOOK sweep. An opposite-direction call can extend the sweep to its turnaround floor.
 function nextStop(at: number, direction: number, drops: number[], calls: Rider[]) {
@@ -167,25 +168,48 @@ function estimate(c: Car, r: Rider, capacity: number) {
   return cost
 }
 
-function score(id: Strategy, c: Car, i: number, r: Rider, cfg: Config) {
+// Each part of a dispatcher's score, in seconds or floors. The car with the lowest total wins.
+export type Term = { label: string; value: number }
+export const total = (terms: Term[]) => terms.reduce((sum, t) => sum + t.value, 0)
+function scoreTerms(id: Strategy, c: Car, i: number, r: Rider, cfg: Config): Term[] {
   const distance = Math.abs(r.from - c.floor)
   const load = c.calls.length + c.inside.length
-  if (id === 'nearest') return distance + 0.001 * load
-  if (id === 'zone') return Math.abs(floorBand(r, cfg) - i)
+  const zones = Math.abs(floorBand(r, cfg) - i)
+  if (id === 'nearest')
+    return [
+      { label: 'Floors away', value: distance },
+      { label: 'Tie-break', value: 0.001 * load },
+    ]
+  if (id === 'zone') return [{ label: 'Zones away', value: zones }]
   if (id === 'collective') {
     const aligned = c.direction === dir(r) && (r.from - c.floor) * c.direction >= 0
-    return distance + (c.direction && !aligned ? cfg.floors : 0) + load * 0.7
+    return [
+      { label: 'Floors away', value: distance },
+      { label: 'Wrong way', value: c.direction && !aligned ? cfg.floors : 0 },
+      { label: 'Riders', value: load * 0.7 },
+    ]
   }
-  const eta = estimate(c, r, cfg.capacity)
-  if (id === 'adaptive') return eta + 7 * Math.abs(floorBand(r, cfg) - i)
+  const eta = { label: 'Pickup time', value: estimate(c, r, cfg.capacity) }
+  if (id === 'adaptive') return [eta, { label: 'Zones away', value: 7 * zones }]
   const shared = c.calls.some((p) => p.from === r.from && dir(p) === dir(r))
   if (id === 'destination') {
     const destinations = [...c.inside, ...c.calls].map((p) => p.to)
     const detour = Math.min(4, ...destinations.map((f) => Math.abs(f - r.to)))
-    return eta + 2.4 * detour - (shared ? 5 : 0) + 1.6 * load + (load >= cfg.capacity ? 12 : 0)
+    return [
+      eta,
+      { label: 'New stop', value: 2.4 * detour },
+      { label: 'Shared pickup', value: shared ? -5 : 0 },
+      { label: 'Riders', value: 1.6 * load },
+      { label: 'Full car', value: load >= cfg.capacity ? 12 : 0 },
+    ]
   }
-  if (id === 'eco') return eta + 3 * distance - (shared || c.inside.some((p) => p.to === r.from) ? 10 : 0)
-  return eta + load * 0.8
+  if (id === 'eco')
+    return [
+      eta,
+      { label: 'Extra travel', value: 3 * distance },
+      { label: 'Planned stop', value: shared || c.inside.some((p) => p.to === r.from) ? -10 : 0 },
+    ]
+  return [eta, { label: 'Riders', value: load * 0.8 }]
 }
 
 export type Sample = {
@@ -233,18 +257,22 @@ export class Bank {
     })
     this.history.push(this.sample(0))
   }
+  // Round Robin and First Come, First Served pick without scoring, so they return no terms.
+  explain(p: Rider): Term[][] {
+    if (this.id === 'fcfs' || this.id === 'round') return []
+    return this.cars.map((c, i) => scoreTerms(this.id, c, i, p, this.cfg))
+  }
   assign(p: Rider) {
     if (this.id === 'fcfs') return void this.queue.push(p)
     let best = Infinity,
       index = p.id % this.cars.length
-    if (this.id !== 'round')
-      this.cars.forEach((c, i) => {
-        const s = score(this.id, c, i, p, this.cfg)
-        if (s < best) {
-          best = s
-          index = i
-        }
-      })
+    this.explain(p).forEach((terms, i) => {
+      const s = total(terms)
+      if (s < best) {
+        best = s
+        index = i
+      }
+    })
     this.cars[index].calls.push(p)
   }
   sample(time: number): Sample {

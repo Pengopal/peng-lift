@@ -16,8 +16,11 @@ You need Node.js 24 or newer, and Chrome for the browser tests. Run `npm ci`, th
 | `src/view.ts` | Three.js scene, camera and orbit controls |
 | `src/software.ts` | Canvas fallback when WebGL is unavailable |
 | `src/main.ts` | Pages, controls, charts and rankings |
-| `src/guide.ts` | The Algorithms page and in-app guide |
-| `scripts/standalone.mjs` | Builds the single-file offline copy, `dist/PengLift.html` |
+| `src/routes.ts` | Every address the site has; the build writes one HTML file for each |
+| `src/guide.ts` | The Algorithms overview and the page for each algorithm |
+| `src/lessons.ts` | What each algorithm page says, and the calls its animation shows |
+| `src/film.ts`, `src/stage.ts`, `src/player.ts` | Record, draw and play the animated examples |
+| `scripts/` | Builds the pages and the offline copy, and measures the algorithms |
 | `tests/` | Engine tests (`node:test`) and browser tests (Playwright) |
 
 ## Making a change
@@ -47,6 +50,8 @@ You need Node.js 24 or newer, and Chrome for the browser tests. Run `npm ci`, th
 
 - **Keep comparisons fair.** Every dispatcher sees the same seeded arrivals. Never draw random numbers inside a
   dispatcher, or the two towers stop getting the same passengers.
+- **Keep the lessons true.** After changing a dispatcher, run `npm run benchmark` and `npm test`. The tests fail when a
+  lesson no longer matches what the engine does.
 - **The engine stays rendering-free.** `src/simulation.ts` must not touch the DOM or Three.js, so the tests can drive
   it directly.
 - **No backend.** The site is static files only; anything that needs a server is out of scope.

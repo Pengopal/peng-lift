@@ -1,4 +1,8 @@
-import { strategies, type Strategy } from './simulation'
+import benchmark from './benchmark.json'
+import { lessons, prepare, previewStart } from './lessons'
+import { lessonLink, link } from './routes'
+import { traffic, strategies, type Strategy } from './simulation'
+import { decimals, drawFrame, stageSize } from './stage'
 
 const sources = {
   cibse: ['CIBSE Guide D · 2020, ch. 2, 3 & 5', 'https://studylib.net/doc/28380362/cibse-guide-d--2020-'],
@@ -162,7 +166,151 @@ export function buildingGuide(active: number) {
 export function buildingPair(i: number) {
   return buildings[i].pair.map((id) => strategies.findIndex((s) => s.id === id))
 }
-export function fieldNote(id: Strategy) {
+function fieldNote(id: Strategy) {
   const [label, body, source] = notes[id]
-  return `<div class="field"><strong>${label}</strong><p>${body}</p>${source ? citation(source) : ''}</div>`
+  return `<section class="field"><h2>${label}</h2><p>${body}</p>${source ? citation(source) : ''}</section>`
+}
+
+const icon = (name: string) => `<i data-lucide="${name}"></i>`
+const info = (id: Strategy) => strategies.find((s) => s.id === id)!
+export const meter = (share: number) =>
+  `<svg class="meter" viewBox="0 0 100 1" preserveAspectRatio="none" aria-hidden="true"><rect width="${(share * 100).toFixed(2)}" height="1"/></svg>`
+function stage(id: Strategy, time: number, label: string) {
+  const { film } = prepare(id)
+  const { width, height } = stageSize(film)
+  return `<svg class="stage" viewBox="0 0 ${width} ${height}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${drawFrame(film, time, { zones: lessons[id].zones })}</svg>`
+}
+
+type Pattern = keyof typeof benchmark.results
+const patterns = Object.keys(benchmark.results) as Pattern[]
+const waits = (pattern: Pattern) => strategies.map((s) => benchmark.results[pattern][s.id].wait)
+export function overview(place: number) {
+  return `<div class="wrap"><h1>Elevator algorithms</h1>
+    <p class="lead">When you press the button, something has to decide which car comes. Here are nine ways to decide, each with an animated example you can step through.</p>
+    <section class="library">${strategies
+      .map(
+        (s) => `<a href="${lessonLink(s.id)}" data-id="${s.id}">${stage(s.id, previewStart(s.id), '')}
+        <div class="method">${algorithmGlyph(s.id)}<h2>${s.name}</h2><small>${s.family}</small></div>
+        <p>${lessons[s.id].lead}</p></a>`,
+      )
+      .join('')}</section>
+    <h2 class="models">Average wait at a glance</h2>
+    <p>Seconds from calling to boarding, with the same passengers for every method. The shortest wait in each column is marked. ${conditions}</p>
+    <div class="scroll"><table class="glance"><thead><tr><th scope="col">Method</th>${patterns.map((p) => `<th scope="col">${traffic[p]}</th>`).join('')}</tr></thead>
+    <tbody>${strategies
+      .map(
+        (s) =>
+          `<tr><th scope="row"><a href="${lessonLink(s.id)}">${s.name}</a></th>${patterns
+            .map((p) => {
+              const wait = benchmark.results[p][s.id].wait
+              return `<td>${wait === Math.min(...waits(p)) ? `<mark>${wait.toFixed(1)}</mark>` : wait.toFixed(1)}</td>`
+            })
+            .join('')}</tr>`,
+      )
+      .join('')}</tbody></table></div>
+    <h2 class="models">What real buildings use</h2>
+    <section id="places">${buildingGuide(place)}</section>
+    <p>Real controllers often combine several methods. PengLift keeps them apart so you can compare them.</p></div>`
+}
+const conditions = `Measured in PengLift with ${benchmark.setup.floors} floors, ${benchmark.setup.cars} cars and ${benchmark.setup.rate} arrivals a minute.`
+
+export const assignButtons = (id: Strategy, chosen: number[]) => {
+  const index = strategies.findIndex((s) => s.id === id)
+  return `<div class="assign">${chosen
+    .map(
+      (v, side) =>
+        `<button class="side${side} ${v === index ? 'assigned' : ''}" data-action="assign" data-side="${side}" data-value="${index}">${v === index ? icon('check') + 'Using' : 'Set as'} ${side ? 'B' : 'A'}</button>`,
+    )
+    .join(
+      '',
+    )}<button class="primary" data-action="try" data-value="${index}">Try it in the simulator</button></div>`
+}
+
+function workedExample(id: Strategy) {
+  const { worked } = lessons[id]
+  if (worked === undefined) return ''
+  const { film, steps } = prepare(id)
+  const trip = film.trips.filter((t) => !t.extra)[worked]
+  const heads = trip.scores[0].terms.map((t) => t.label)
+  // The tie-break is far too small for one decimal.
+  const digits = (label: string) => (label === 'Tie-break' ? 3 : 1)
+  return `<h3>Worked example: step ${steps.findIndex((s) => s.decide === worked) + 1} of the animation</h3>
+    <div class="scroll"><table class="worked"><thead><tr><th scope="col">Car</th>${heads.map((h) => `<th scope="col">${h}</th>`).join('')}<th scope="col">Score</th></tr></thead>
+    <tbody>${trip.scores
+      .map(
+        ({ terms, total }, car) =>
+          `<tr${car === trip.car ? ' class="won"' : ''}><th scope="row">Car ${car + 1}${car === trip.car ? ' <small>chosen</small>' : ''}</th>${terms
+            .map((t) => `<td>${decimals(t.value, digits(t.label))}</td>`)
+            .join('')}<td><strong>${decimals(total, heads.includes('Tie-break') ? 3 : 1)}</strong></td></tr>`,
+      )
+      .join('')}</tbody></table></div>`
+}
+
+function contrast(id: Strategy) {
+  const { film, under } = prepare(id)
+  const { rivals } = lessons[id]
+  const riders = film.trips.filter((t) => !t.extra).length
+  const rows = [id, ...rivals.map(([rival]) => rival)].map((other) => {
+    const s = under(other)
+    return `<tr${other === id ? ' class="won"' : ''}><th scope="row">${other === id ? info(other).name : `<a href="${lessonLink(other)}">${info(other).name}</a>`}</th>
+      <td>${s.wait.toFixed(1)} s</td><td>${s.ride.toFixed(1)} s</td><td>${s.distance.toFixed(0)} floors</td></tr>`
+  })
+  return `<section><h2>Compared with similar methods</h2><div class="split">
+    <dl>${rivals.map(([rival, text]) => `<dt><a href="${lessonLink(rival)}">${info(rival).name}</a></dt><dd>${text}</dd>`).join('')}</dl>
+    <div><h3>The ${riders === 1 ? 'call' : `${riders} calls`} from the animation, under each method</h3>
+    <div class="scroll"><table><thead><tr><th scope="col">Method</th><th scope="col">Average wait</th><th scope="col">Average ride</th><th scope="col">Car travel</th></tr></thead><tbody>${rows.join('')}</tbody></table></div></div></div></section>`
+}
+
+const ordinal = (n: number) => n + (['th', 'st', 'nd', 'rd'][n] ?? 'th')
+function measured(id: Strategy) {
+  const mine = patterns.map((p) => benchmark.results[p][id])
+  // A shared scale lets pages be compared. Only First Come, First Served needs a longer one.
+  const longest = Math.max(110, ...mine.map((r) => r.wait))
+  return `<section><h2>How it performs</h2><div class="split">
+    <div><p class="finding">${lessons[id].finding}</p>
+    <p>${conditions} ${benchmark.setup.seeds.length} runs of ${benchmark.setup.minutes} minutes for each traffic pattern, and every rider is counted.</p></div>
+    <div><h3>Average wait</h3>${patterns
+      .map((p, i) => {
+        const rank = 1 + waits(p).filter((w) => w < mine[i].wait).length
+        return `<div class="row"><span>${traffic[p]}</span>${meter(mine[i].wait / longest)}<strong>${mine[i].wait.toFixed(1)}s</strong><small>${ordinal(rank)} of 9</small></div>`
+      })
+      .join('')}</div></div></section>`
+}
+
+const listed = (title: string, items: string[]) =>
+  `<div><h2>${title}</h2><ul>${items.map((t) => `<li>${t}</li>`).join('')}</ul></div>`
+export function lessonPage(id: Strategy, chosen: number[]) {
+  const lesson = lessons[id]
+  const { steps } = prepare(id)
+  const index = strategies.findIndex((s) => s.id === id)
+  const before = strategies[index - 1]
+  const after = strategies[index + 1]
+  return `<div class="wrap lesson">
+    <a class="back" href="${link('/algorithms')}">${icon('arrow-left')}All algorithms</a>
+    <div class="lesson-head"><div>${algorithmGlyph(id)}<h1>${info(id).name}</h1><p class="lead">${lesson.lead}</p></div>${assignButtons(id, chosen)}</div>
+    <section class="player" aria-label="Animated example">
+      ${stage(id, 0, `A small building with ${prepare(id).film.cfg.cars} elevators running ${info(id).name}. The steps describe what happens.`)}
+      <div class="story">
+        <div class="transport">
+          <button data-player="play" data-state="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="when-play" d="M7 4l13 8-13 8Z"/><path class="when-pause" d="M6 4h4v16H6Zm8 0h4v16h-4Z"/><path class="when-replay" d="M12 5V1L6 6l6 5V7a5.500 5.500 0 1 1-5.500 5.500H4.500A7.500 7.500 0 1 0 12 5Z"/></svg><span>Play</span></button>
+          <span class="step-count"></span>
+          <button data-player="back" title="Previous step">${icon('step-back')}</button>
+          <button data-player="next" title="Next step">${icon('step-forward')}</button>
+        </div>
+        <ol class="steps">${steps.map((s) => `<li><button>${s.text}</button></li>`).join('')}</ol>
+        <p class="legend"><span class="key rider"></span>Riders in this example<span class="key other"></span>Riders already traveling<span class="key stop"></span>Planned stop</p>
+      </div>
+    </section>
+    <section><h2>How it decides</h2><div class="split">
+      <div>${lesson.idea.map((t) => `<p>${t}</p>`).join('')}</div>
+      <div><h3>The exact rule</h3><p class="rule">${lesson.rule}</p>
+      <dl>${lesson.terms.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl></div></div>
+      ${workedExample(id)}</section>
+    <section class="triple">${listed('Advantages', lesson.pros)}${listed('Disadvantages', lesson.cons)}${listed('Constraints', lesson.limits)}</section>
+    <section class="split"><div><h2>Works best</h2><p>${lesson.best}</p></div><div><h2>Struggles</h2><p>${lesson.worst}</p></div></section>
+    ${contrast(id)}
+    ${measured(id)}
+    ${fieldNote(id)}
+    <nav class="pager" aria-label="More algorithms">${before ? `<a href="${lessonLink(before.id)}">${icon('arrow-left')}${before.name}</a>` : ''}${after ? `<a class="after" href="${lessonLink(after.id)}">${after.name}${icon('arrow-right')}</a>` : ''}</nav>
+  </div>`
 }
