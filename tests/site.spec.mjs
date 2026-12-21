@@ -72,7 +72,9 @@ test('Back returns to the same place, and old links still work', async ({ page }
   await expect(page).toHaveURL('/compare')
   await expect(page.locator('#ranking .row')).toHaveCount(9)
 })
-test('search engines get a sitemap of every page, and each page names its own address', async ({ request }) => {
+test('search engines get a sitemap of every page, and each page names its own address', async ({
+  request,
+}) => {
   const site = 'https://lift.pengopal.com'
   expect(await (await request.get('/robots.txt')).text()).toContain(`Sitemap: ${site}/sitemap.xml`)
   const sitemap = await (await request.get('/sitemap.xml')).text()
