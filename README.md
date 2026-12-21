@@ -149,6 +149,7 @@ Cloudflare creates the DNS record and certificate. Cloudflare Workers Builds dep
 - Each page is its own HTML file. Any other address gets `404.html` with a real 404 status.
 - [`public/_headers`](public/_headers) sets the security headers. The content security policy allows only the site's own
   files, with no inline scripts or styles, so use classes or SVG attributes instead of `style="…"`.
+- The build writes `sitemap.xml` from `src/routes.ts`, so new pages are listed automatically.
 - Redirecting HTTP to HTTPS is a Cloudflare zone setting: **SSL/TLS → Edge Certificates → Always Use HTTPS**.
 
 ## Contributing
